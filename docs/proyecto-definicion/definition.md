@@ -25,8 +25,9 @@ Crear una herramienta que permita capturar experiencias en tiempo real (voz/text
 - **Procesador de IA:** Refinado de anécdotas y análisis de ofertas laborales.
 - **Selector de Contexto:** RAG manual para IA.
 - **Repositorio de Conocimiento:** Captura de aprendizajes de cursos, videos y explicaciones.
-- **Banco de Ideas/Snippets:** Almacenamiento de soluciones técnicas típicas e ideas personales.
-- **Gestión de Ciclo de Vida:** Funcionalidad de actualización y papelera de reciclaje.
+- [x] **Banco de Ideas/Snippets:** Almacenamiento de soluciones técnicas típicas e ideas personales.
+- [x] **Gestión de Ciclo de Vida:** Funcionalidad de actualización y papelera de reciclaje.
+- [ ] **Visualización y Edición de Experiencias:** Previsualización (Markdown) y edición directa de anécdotas, aprendizajes o snippets existentes para refinamiento manual.
 
 ---
 
@@ -80,6 +81,7 @@ Crear una herramienta que permita capturar experiencias en tiempo real (voz/text
 | `ExperienceEditor` | Captura y edición de experiencias en tiempo real. | Usa `WebSpeechAdapter`, `LocalFileSystemAdapter`. |
 | `ProfileGenerator` | Convierte experiencias en CVs y perfiles.         | Consume `GeminiAIAdapter`.                        |
 | `JobMatcher`       | Evalúa coincidencia entre experiencia y oferta.   | Interactúa con `JobDescription` del dominio.      |
+| `ExperienceModal`  | Previsualización y edición de archivos .md.       | Usa `LocalFileSystemAdapter`.                     |
 | `SidebarNavigator` | Navegación entre secciones y filtros.             | Coordina con `ExperienceList`.                    |
 
 ---

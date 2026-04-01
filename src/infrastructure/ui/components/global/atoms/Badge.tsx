@@ -1,35 +1,33 @@
 import { cn } from '@/infrastructure/ui/utils/cn'
+import { type HTMLAttributes } from 'react'
 
-type BadgeVariant = 'default' | 'primary' | 'success' | 'warning' | 'danger'
+type BadgeVariant = 'primary' | 'secondary' | 'outline' | 'ghost'
 
-interface BadgeProps {
+interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant
-  children: React.ReactNode
-  className?: string
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
-  default: 'bg-surface-800 text-surface-100',
-  primary: 'bg-primary-900 text-primary-300',
-  success: 'bg-green-900 text-green-300',
-  warning: 'bg-amber-900 text-amber-300',
-  danger: 'bg-red-900 text-red-300',
+  primary: 'bg-primary-500/10 text-primary-400 border-primary-500/20',
+  secondary: 'bg-surface-800 text-surface-200 border-surface-700',
+  outline: 'bg-transparent text-surface-400 border-surface-800',
+  ghost: 'bg-surface-900/40 text-surface-400 border-surface-800/50 hover:bg-surface-800/40'
 }
 
 /**
  * Badge — Atom
- *
+ * 
  * Displays a small status label or tag.
- * Used for ExperienceType chips, tags, and status indicators.
  */
-export function Badge({ variant = 'default', children, className }: BadgeProps) {
+export function Badge({ variant = 'primary', children, className, ...props }: BadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold transition-colors',
         variantStyles[variant],
-        className,
+        className
       )}
+      {...props}
     >
       {children}
     </span>
