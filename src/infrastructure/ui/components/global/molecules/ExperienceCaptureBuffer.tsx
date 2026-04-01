@@ -2,14 +2,19 @@ import { useState, useEffect, useRef } from 'react'
 import { Textarea } from '@/infrastructure/ui/components/global/atoms/Textarea'
 import { Button } from '@/infrastructure/ui/components/global/atoms/Button'
 import { SaveExperienceForm } from '@/infrastructure/ui/components/global/molecules/SaveExperienceForm'
+import { AIRefinementPanel } from '@/infrastructure/ui/components/global/molecules/AIRefinementPanel'
 import { useSpeechToText } from '@/infrastructure/hooks/useSpeechToText'
 import { Mic, MicOff, Eraser, Sparkles, ArrowRight } from 'lucide-react'
 import { cn } from '@/infrastructure/ui/utils/cn'
 import type { ExperienceType } from '@/domain/entities/Experience'
+import type { AIRefinementResult, AISuggestion } from '@/domain/entities/AIRefinement'
 
 interface ExperienceCaptureBufferProps {
   onSave?: (content: string, metadata: { type: ExperienceType, projectName?: string, tags: string[] }) => void
-  onRefine?: (content: string) => Promise<string | null>
+  onRefine?: (content: string) => Promise<AIRefinementResult | null>
+  onIterate?: (currentText: string, suggestions: AISuggestion[]) => Promise<AIRefinementResult | null>
+  isRefining?: boolean
+  isIterating?: boolean
   initialContent?: string
 }
 
@@ -18,12 +23,14 @@ interface ExperienceCaptureBufferProps {
  */
 export function ExperienceCaptureBuffer({ 
   onSave, 
-  onRefine, 
+  onRefine,
+  onIterate,
+  isRefining = false,
+  isIterating = false,
   initialContent = '' 
 }: ExperienceCaptureBufferProps) {
   const [content, setContent] = useState(initialContent)
-  const [refinedContent, setRefinedContent] = useState<string | null>(null)
-  const [isRefining, setIsRefining] = useState(false)
+  const [refinementResult, setRefinementResult] = useState<AIRefinementResult | null>(null)
   const [isSavingMetadata, setIsSavingMetadata] = useState(false)
   
   const { 
@@ -56,18 +63,19 @@ export function ExperienceCaptureBuffer({
 
   const handleRefine = async () => {
     if (!onRefine || !content.trim()) return
-    setIsRefining(true)
-    try {
-      const result = await onRefine(content)
-      if (result) setRefinedContent(result)
-    } finally {
-      setIsRefining(false)
-    }
+    const aiRefinementResult = await onRefine(content)
+    if (aiRefinementResult) setRefinementResult(aiRefinementResult)
   }
 
-  const handleAcceptRefinement = () => {
-    if (refinedContent) setContent(refinedContent)
-    setRefinedContent(null)
+  const handleIterate = async (currentText: string, suggestions: AISuggestion[]) => {
+    if (!onIterate) return
+    const aiRefinementResult = await onIterate(currentText, suggestions)
+    if (aiRefinementResult) setRefinementResult(aiRefinementResult)
+  }
+
+  const handleAcceptRefinement = (finalText: string) => {
+    setContent(finalText)
+    setRefinementResult(null)
   }
 
   const handleSaveConfirmed = (metadata: { type: ExperienceType, projectName?: string, tags: string[] }) => {
@@ -90,40 +98,16 @@ export function ExperienceCaptureBuffer({
     )
   }
 
-  // AI Suggestion View (Comparison)
-  if (refinedContent) {
+  // AI Refinement Panel View
+  if (refinementResult) {
     return (
-      <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto animate-in slide-in-from-bottom-4 duration-500">
-        <div className="flex items-center gap-2 text-primary-400 mb-2">
-          <Sparkles size={20} />
-          <h3 className="font-bold text-xl text-white">Sugerencia de IA (Formato STAR)</h3>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-bold uppercase tracking-widest text-surface-400">Tu Texto Original</span>
-            <div className="p-4 rounded-xl bg-surface-900 border border-surface-800 text-surface-200 text-sm h-64 overflow-y-auto whitespace-pre-wrap">
-              {content}
-            </div>
-          </div>
-          
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-bold uppercase tracking-widest text-primary-500">Propuesta STAR</span>
-            <div className="p-4 rounded-xl bg-primary-950/20 border border-primary-500/30 text-white text-sm h-64 overflow-y-auto whitespace-pre-wrap shadow-[inset_0_0_20px_rgba(139,92,246,0.15)]">
-              {refinedContent}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-4">
-          <Button variant="ghost" onClick={() => setRefinedContent(null)}>
-            Descartar Cambios
-          </Button>
-          <Button onClick={handleAcceptRefinement} leftIcon={<Sparkles size={18} />}>
-            Aplicar Reformateo
-          </Button>
-        </div>
-      </div>
+      <AIRefinementPanel
+        result={refinementResult}
+        isIterating={isIterating}
+        onIterate={handleIterate}
+        onAccept={handleAcceptRefinement}
+        onDiscard={() => setRefinementResult(null)}
+      />
     )
   }
 

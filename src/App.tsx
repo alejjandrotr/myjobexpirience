@@ -28,7 +28,7 @@ function App() {
   const { directoryHandle, isAuthorized, isLoading: isStoreLoading, setDirectoryHandle, requestPermission } = useWorkspaceStore()
   const { experiences, isLoading: isExpLoading, refresh, deleteExperience } = useExperiences()
   const { selectedIds, clearContext } = useContextStore()
-  const { refine } = useAIProcessor()
+  const { refine, iterate, isProcessing: isAIProcessing } = useAIProcessor()
   
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false)
   const [isMatcherOpen, setIsMatcherOpen] = useState(false)
@@ -77,20 +77,17 @@ function App() {
     }
   }
 
-  const handleRefine = async (content: string): Promise<string | null> => {
+  const handleRefine = async (content: string) => {
     const apiKey = localStorage.getItem('experience_hub_gemini_key')
     if (!apiKey) {
       setIsApiKeyModalOpen(true)
       return null
     }
+    return await refine(content) || null
+  }
 
-    try {
-      const result = await refine(content)
-      return result || null
-    } catch (error) {
-      console.error('Refinement failed:', error)
-      return null
-    }
+  const handleIterate = async (currentText: string, suggestions: any[]) => {
+    return await iterate(currentText, suggestions) || null
   }
 
   if (isStoreLoading) {
@@ -162,7 +159,13 @@ function App() {
         <div className="mx-auto w-full max-w-7xl flex-1 p-6 space-y-12">
           {/* Capture Section */}
           <section className="rounded-3xl border border-surface-800 bg-surface-900/20 p-8 shadow-inner">
-            <ExperienceCaptureBuffer onSave={handleSave} onRefine={handleRefine} />
+            <ExperienceCaptureBuffer 
+              onSave={handleSave} 
+              onRefine={handleRefine}
+              onIterate={handleIterate}
+              isRefining={isAIProcessing}
+              isIterating={isAIProcessing}
+            />
           </section>
 
           {/* List Section */}
