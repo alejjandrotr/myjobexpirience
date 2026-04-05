@@ -19,7 +19,7 @@ export class GeminiAIAdapter implements AIPort {
   setApiKey(key: string): void {
     try {
       this.genAI = new GoogleGenerativeAI(key)
-      this.model = this.genAI.getGenerativeModel({ model: 'gemini-2.0-flash' })
+      this.model = this.genAI.getGenerativeModel({ model: 'gemini-2.5-flash' })
     } catch (error) {
       console.error('Failed to initialize Gemini AI with provided key:', error)
       throw new Error('API Key inválida o error de conexión.')
@@ -27,7 +27,8 @@ export class GeminiAIAdapter implements AIPort {
   }
 
   async refineExperience(rawText: string): Promise<AIRefinementResult> {
-    if (!this.model) throw new Error('AI Model not initialized. Please set API Key first.')
+    if (!this.model)
+      throw new Error('AI Model not initialized. Please set API Key first.')
 
     const prompt = `
 Eres un editor de carrera técnica sénior. Tu tarea es transformar el siguiente "brain-dump" (texto crudo) en un fragmento profesional en formato STAR (Situación, Tarea, Acción, Resultado).
@@ -73,8 +74,8 @@ TEXTO CRUDO DEL USUARIO:
     if (!this.model) throw new Error('AI Model not initialized.')
 
     const answersContext = answeredSuggestions
-      .filter(s => s.answer.trim())
-      .map(s => `- Pregunta: "${s.question}"\n  Respuesta: "${s.answer}"`)
+      .filter((s) => s.answer.trim())
+      .map((s) => `- Pregunta: "${s.question}"\n  Respuesta: "${s.answer}"`)
       .join('\n')
 
     const prompt = `
@@ -109,7 +110,10 @@ ESTRUCTURA JSON ESPERADA (misma que antes):
     }
   }
 
-  async evaluateMatch(context: string, jobDescription: string): Promise<string> {
+  async evaluateMatch(
+    context: string,
+    jobDescription: string
+  ): Promise<string> {
     if (!this.model) throw new Error('AI Model not initialized.')
 
     const prompt = `
@@ -153,11 +157,14 @@ ESTRUCTURA JSON ESPERADA (misma que antes):
         .replace(/^```\s*/i, '')
         .replace(/\s*```$/, '')
         .trim()
-      
+
       const parsed = JSON.parse(cleaned)
-      
+
       return {
-        refinedText: typeof parsed.refinedText === 'string' ? parsed.refinedText : responseText,
+        refinedText:
+          typeof parsed.refinedText === 'string'
+            ? parsed.refinedText
+            : responseText,
         suggestions: Array.isArray(parsed.suggestions)
           ? parsed.suggestions.map((s: any, i: number) => ({
               id: s.id || `s${i + 1}`,
@@ -167,7 +174,10 @@ ESTRUCTURA JSON ESPERADA (misma que antes):
           : []
       }
     } catch (parseError) {
-      console.warn('Could not parse Gemini JSON response, falling back to plain text.', parseError)
+      console.warn(
+        'Could not parse Gemini JSON response, falling back to plain text.',
+        parseError
+      )
       return {
         refinedText: responseText,
         suggestions: []
